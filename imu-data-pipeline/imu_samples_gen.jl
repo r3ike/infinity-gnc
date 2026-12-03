@@ -1,7 +1,5 @@
 using Random
-using Plots
 using LinearAlgebra
-using FFTW
 
 function gen_imu_6dof_samples(durata_s = 5.0, fs_raw = 1000.0)
     dt = 1.0 / fs_raw
@@ -73,36 +71,3 @@ function gen_imu_6dof_samples(durata_s = 5.0, fs_raw = 1000.0)
     )
 end
 
-data = gen_imu_6dof_samples()
-
-
-plt_acc = plot(data.t, [data.a_true', data.a_raw'], title= "True accelerometer data", label=["ax" "ay" "az" "ax_raw" "ay_raw" "az_raw"])
-plt_gyro = plot(data.t, data.w_true', title= "True gyro data", label=["gx" "gy" "gz"])
-
-F = rfft(data.a_raw[1, :])
-freqs = rfftfreq(length(data.t), 1000.0)          # Genera il vettore delle frequenze in Hz [0, fs/2]
-
-# 4. Normalizzazione dell'ampiezza
-# Scalatura per il numero di campioni N (moltiplicato per 2 per la trasformata a lato singolo)
-ampiezza = abs.(F) .* (2.0 / length(data.t))
-
-# 5. Generazione del grafico dello spettro
-plt_fft = plot(freqs, ampiezza,
-     xlabel = "Frequenza (Hz)",
-     ylabel = "Ampiezza",
-     title = "Spettro d'Ampiezza FFT",
-     xlims = (0, 1000 / 2),         # Limite massimo alla frequenza di Nyquist (500 Hz)
-     lw = 1.5,
-     color = :blue,
-     legend = false,
-     grid = true)
-
-plt_acc_tot = plot(plt_acc, plt_fft, layout=(2,1))
-
-savefig(plt_fft, "result/acc_x_raw_fft.svg")    
-
-gui(plt_fft)
-savefig(plt_acc_tot, "result/acc_samples.svg")
-
-savefig(plt_gyro, "result/gyro_samples.svg")
-readline()

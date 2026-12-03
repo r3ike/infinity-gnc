@@ -22,7 +22,7 @@ function NotchFilter2nd(fs::Real, f0::Real, Q::Real)
     a1 = b1
     a2 = (1 - alpha) / C
 
-    return (b0, b1, b2, a1, a2, 0.0, 0.0, 0.0, 0.0)
+    return NotchFilter2nd(b0, b1, b2, a1, a2, 0.0, 0.0, 0.0, 0.0)
 end
 
 function reset!(f::NotchFilter2nd)
@@ -30,5 +30,11 @@ function reset!(f::NotchFilter2nd)
 end
 
 function update!(f::NotchFilter2nd, x::Real)
+    y = f.b0 * (x + f.x2) + (f.b1 * f.x1) - (f.b1 * f.y1) - (f.a2 * f.y2)
     
+    f.x2 = f.x1
+    f.x1 = Float64(x)
+    f.y2 = f.y1
+    f.y1 = y
+    return y
 end

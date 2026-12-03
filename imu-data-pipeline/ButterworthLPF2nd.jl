@@ -23,7 +23,7 @@ function ButterworthLPF2nd(fs::Real, fc::Real)
     a1 = 2 * (K2 - 1) / C
     a2 = (1 - sqrt(2.0) * K + K2) / C
 
-    return (b0, b1, b2, a1, a2, 0.0, 0.0, 0.0, 0.0)
+    return ButterworthLPF2nd(b0, b1, b2, a1, a2, 0.0, 0.0, 0.0, 0.0)
 end
 
 function update!(f::ButterworthLPF2nd, x::Real)
