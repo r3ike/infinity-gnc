@@ -27,7 +27,7 @@ function ButterworthLPF2nd(fs::Real, fc::Real)
 end
 
 function update!(f::ButterworthLPF2nd, x::Real)
-    y = (f.b0 * x) + (f.b1 * f.x1) + (f.b2 * f.x2) + (f.a1 * f.y1) + (f.a2 * f.y2)
+    y = (f.b0 * x) + (f.b1 * f.x1) + (f.b2 * f.x2) - (f.a1 * f.y1) - (f.a2 * f.y2)
 
     f.x2 = f.x1
     f.x1 = Float64(x)
