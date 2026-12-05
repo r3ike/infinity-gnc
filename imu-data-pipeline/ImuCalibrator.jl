@@ -34,4 +34,6 @@ function run!(f::ImuCalibrator, acc_data::Matrix{Float64}, gyro_data::Matrix{Flo
     for i in 1:f.steps
         
     end
+
+    return AccCalibParameters(), GyroCalibParameters()
 end
