@@ -96,7 +96,7 @@ function main()
 
     plt_acc_tot = plot(plt_acc_raw, plt_fft_raw, plt_acc_filtered_notch, plt_fft_filtered_notch,plt_acc_filtered, plt_fft_filtered,layout=(3,2))
 
-    savefig(plt_acc_tot, "result/preprocessing_pipeline.svg")
+    savefig(plt_acc_tot, "./result/preprocessing_pipeline.svg")
 end
 
 main()

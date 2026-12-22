@@ -2,38 +2,50 @@ using StaticArrays
 
 # B: Vector that contains the Zero-g offeset of the gyroscope
 # S: Diag matrix that contains the scale factors of the gyroscope
-mutable struct GyroCalibParameters
+struct GyroCalibParameters
     B::SVector{3, Float64}
-    S::SMatrix{3,3, Float64}
+    S::SMatrix{3,3, Float64, 9}
 end
 
 # B: Vector that contains the Zero-g offeset of the accelerometer
 # S: Diag matrix that contains the scale factors of the accelerometer
 # M: Cross-Axis Sensitivity matrix, fix the misalignment of the axis
-mutable struct AccCalibParameters
+struct AccCalibParameters
     B::SVector{3, Float64}
-    S::SMatrix{3,3, Float64}
-    M::SMatrix{3,3, Float64}
+    S::SMatrix{3,3, Float64, 9}
+    M::SMatrix{3,3, Float64, 9}
 end
 
 mutable struct ImuCalibrator
     steps::Int
+    acc_cal_params::AccCalibParameters
+    gyro_cal_params::GyroCalibParameters
 end
 
 #s teps: number of steps of the calibration
 function ImuCalibrator(steps::Int=1000)
-    
-    return ImuCalibrator(steps)
+    zero_vec = zeros(SVector{3, Float64})
+    id_mat = SMatrix{3, 3, Float64, 9}(I)
+
+    accParams = AccCalibParameters(zero_vec, id_mat, id_mat)
+    gyroParams = GyroCalibParameters(zero_vec, id_mat)
+    return ImuCalibrator(steps, accParams , gyroParams)
 end
 
-function run!(f::ImuCalibrator, acc_data::Matrix{Float64}, gyro_data::Matrix{Float64})
+function run!(fn::ImuCalibrator, acc_data::Matrix{Float64}, gyro_data::Matrix{Float64})
     #Check dimensions
-    @assert size(M, 1) == 3 "The matrix needs to have 3 rows"
-    @assert size(M, 2) >= x "The matrix needs to have unleast $x columns"
+    @assert size(acc_data, 1) == 3 "acc_data needs to have 3 rows"
+    @assert size(gyro_data, 1) == 3 "gyro_data needs to have 3 rows"
+    @assert size(acc_data, 2) >= f.steps "acc_data needs to have at least $(f.steps) columns"
+    @assert size(gyro_data, 2) == size(acc_data, 2) "acc_data and gyro_data must have the same number of columns"
 
-    for i in 1:f.steps
-        
-    end
+    # calibration logic
 
-    return AccCalibParameters(), GyroCalibParameters()
+    fn.acc_cal_params.B = [0.15, -0.20, 0.30]
+    fn.gyro_cal_params.B = deg2rad.([0.8, -1.2, 0.5])
+end
+
+
+function apply!(fn::ImuCalibrator)
+    
 end
