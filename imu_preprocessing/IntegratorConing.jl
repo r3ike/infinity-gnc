@@ -25,7 +25,7 @@ function integrate!(fn::IntegratorConing, val::SVector{3, Float64}, dt::Float64)
     fn.last_alpha = fn.integrator.integrated_value
 end
 
-function apply!(fn::IntegratorConing)
+function applyCorrections!(fn::IntegratorConing)
     fn.integrator.integrated_value += fn.beta
     corrected_value = fn.integrator.integrated_value
     reset!(fn)
