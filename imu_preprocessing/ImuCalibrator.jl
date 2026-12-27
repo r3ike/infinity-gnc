@@ -48,7 +48,7 @@ end
 
 
 function apply!(fn::ImuCalibrator, acc_sample::SVector{3, Float64}, gyro_sample::SVector{3, Float64})
-    return ((acc_sample - fn.acc_cal_params.B), (gyro_sample - fn.gyro_cal_params.B))
+    return (acc_sample - fn.acc_cal_params.B), (gyro_sample - fn.gyro_cal_params.B)
 end
 
 
