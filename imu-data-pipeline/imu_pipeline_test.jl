@@ -1,6 +1,10 @@
 include("imu_samples_gen.jl")
 include("NotchFilter2nd.jl")
 include("ButterworthLPF2nd.jl")
+
+include("ImuCalibrator.jl")
+include("IntegratorConing.jl")
+
 using LinearAlgebra
 using Plots
 using FFTW
@@ -36,13 +40,27 @@ function main()
         grid = true)
 
     #-------------------------------------------------
+    #           Calibrazione
+    #-------------------------------------------------
+
+    calibrator = ImuCalibrator()
+    runCalib!(calibrator)
+
+    a_x_calibrated = zeros(3, length(data.t))
+    for i in 1:length(data.t)
+        a_x_calibrated[:, i] = apply!(calibrator, data.a_raw[:, i])
+    end
+
+    #-------------------------------------------------
     #           FILTRAGGIO
     #-------------------------------------------------
     a_x_filtered = zeros(length(data.t))
+
+
     # --------- NOTCH FILTER
     notch = NotchFilter2nd(1000.0, 120.0, 5.0)
     for i in 1:length(data.t)
-        a_x_filtered[i] = update!(notch, data.a_raw[1, i])
+        a_x_filtered[i] = update!(notch, a_x_calibrated[1, i])
     end
 
     plt_acc_filtered_notch = plot(data.t, data.a_true[1, :],title= "After Notch" ,label="true", ylims=(-1.5, 1.5))
@@ -65,6 +83,8 @@ function main()
         color = :blue,
         legend = false,
         grid = true)
+
+
 
     # ---------- LPF FILTER
     lpf = ButterworthLPF2nd(1000, 50)
